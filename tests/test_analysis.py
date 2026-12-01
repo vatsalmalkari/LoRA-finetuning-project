@@ -82,6 +82,10 @@ def test_comparisons_default_pairs(res):
     assert (an.BASE_FEW, "lora_r8_q-v_lr0.0002") in pairs
     assert ("full_lr2e-05", "lora_r8_q-v_lr0.0002") in pairs          # the paper's comparison
     assert ("lora_r8_q-v_lr0.0002", "qlora_r8_q-v_lr0.0002") in pairs
+    assert (an.BASE_ZERO, "lora_r2_q-v_lr0.0002") in pairs              # vs zero-shot too
+    assert ("lora_r8_q_lr0.0002", "lora_r8_q-v_lr0.0002") in pairs      # hypothesis 3
+    assert ("lora_r8_q-v_lr0.0002", "lora_r64_q-v_lr0.0002") in pairs   # rank 8 vs 64
+    assert len(pairs) == len(c)                                          # no duplicates
     row = c[(c.A == "full_lr2e-05") & (c.B == "lora_r8_q-v_lr0.0002")].iloc[0]
     assert row["diff"] == pytest.approx(row["acc_b"] - row["acc_a"])
     assert ((c.p > 0) & (c.p <= 1)).all()

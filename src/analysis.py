@@ -213,13 +213,19 @@ class Results:
         return pd.DataFrame(rows).T
 
     def comparisons(self, pairs: list[tuple[str, str]] | None = None, B: int = 10000) -> pd.DataFrame:
-        """Paired comparisons. Default: every method vs few-shot base, plus the paper's key pairs."""
+        """Paired comparisons (B minus A).
+
+        Default: every trained method vs the few-shot and the zero-shot base model, the
+        paper's key pairs, and the two hypothesis checks (q only vs q+v, rank 8 vs 64).
+        """
         if pairs is None:
             trained = [n for n in self.mat.columns if n not in (BASE_ZERO, BASE_FEW)]
-            pairs = [(BASE_FEW, n) for n in trained]
+            pairs = [(BASE_FEW, n) for n in trained] + [(BASE_ZERO, n) for n in trained]
             lora, full = self.find("lora", 8), self.find("full")
             qlora, top2 = self.find("qlora", 8), self.find("top2")
-            pairs += [(a, b) for a, b in [(full, lora), (lora, qlora), (top2, lora), (BASE_ZERO, BASE_FEW)]
+            q_only, r64 = self.find("lora", 8, ("q_proj",)), self.find("lora", 64)
+            pairs += [(a, b) for a, b in [(full, lora), (lora, qlora), (top2, lora), (BASE_ZERO, BASE_FEW),
+                                          (q_only, lora), (lora, r64)]
                       if a and b and a in self.mat and b in self.mat]
         rows = []
         for a, b in pairs:

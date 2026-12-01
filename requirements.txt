@@ -1,5 +1,9 @@
-# Data pipeline + scoring (no GPU needed)
+# Data pipeline, scoring and analysis (no GPU needed)
+numpy
 pandas
+matplotlib           # figures (src/analysis.py)
+safetensors          # reading LoRA adapters for the subspace analysis
+openpyxl             # rules review spreadsheet (src/rules_review.py)
 pytest
 
 # Training / evaluation (src/lora_exp.py). Colab already has torch.
